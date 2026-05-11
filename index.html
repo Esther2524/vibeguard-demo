@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VibeGuard · A Privacy Guardian for Vibe Coders</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --cyan: #22d3ee;
+    --amber: #fbbf24;
+    --rose: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: #020617;
+    color: #e2e8f0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .serif { font-family: 'Instrument Serif', Georgia, serif; }
+
+  /* Apple-style landing helpers */
+  .headline {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+  }
+  .stat-num {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    background: linear-gradient(180deg, #ffffff 0%, #71717a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .grad-text {
+    background: linear-gradient(135deg, #a78bfa 0%, #22d3ee 50%, #6ee7b7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .feature-card {
+    transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1), border-color 400ms ease;
+  }
+  .feature-card:hover { transform: translateY(-4px); border-color: rgba(167, 139, 250, 0.5); }
+  /* Landing-only black background override */
+  .landing-bg { background: #000; }
+  /* Premium video frame for landing */
+  .video-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: radial-gradient(ellipse at center, #1c1c1e 0%, #000 80%);
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .video-frame:hover { transform: scale(1.01); }
+  .video-frame:hover .play-circle { transform: translate(-50%, -50%) scale(1.06); }
+  .play-circle {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.98);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 80px rgba(255, 255, 255, 0.25);
+    transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .play-circle::before {
+    content: ''; width: 0; height: 0;
+    border-left: 26px solid #000;
+    border-top: 16px solid transparent;
+    border-bottom: 16px solid transparent;
+    margin-left: 6px;
+  }
+  @keyframes float-soft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .float-soft { animation: float-soft 6s ease-in-out infinite; }
+  /* Override page scroll behavior on landing to allow normal flow */
+  #page-landing.active { overflow-y: auto; }
+
+  /* Grid background */
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .bg-grid-fine {
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Glow rings */
+  .glow-violet { box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.4), 0 0 32px -2px rgba(167, 139, 250, 0.3); }
+  .glow-emerald { box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.4), 0 0 32px -2px rgba(16, 185, 129, 0.3); }
+  .glow-cyan { box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.4), 0 0 32px -2px rgba(34, 211, 238, 0.3); }
+  .glow-amber { box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.4), 0 0 32px -2px rgba(251, 191, 36, 0.3); }
+  .glow-rose { box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.4), 0 0 32px -2px rgba(248, 113, 113, 0.3); }
+
+  /* Animations */
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.88; transform: scale(1.02); }
+  }
+  .pulse-soft { animation: pulse-soft 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; transform: translateY(0); }
+    40% { opacity: 1; transform: translateY(-2px); }
+  }
+  .dot-1 { animation: blink 1.4s infinite; }
+  .dot-2 { animation: blink 1.4s infinite 0.2s; }
+  .dot-3 { animation: blink 1.4s infinite 0.4s; }
+
+  @keyframes ping-soft {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+    100% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+  }
+  .ping-dot { animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+  @keyframes dash { to { stroke-dashoffset: -20; } }
+  .flowing { animation: dash 1.8s linear infinite; }
+
+  @keyframes msg-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg-in { animation: msg-in 360ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+
+  /* Hero fade-up */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fade-up 800ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .delay-1 { animation-delay: 100ms; }
+  .delay-2 { animation-delay: 250ms; }
+  .delay-3 { animation-delay: 400ms; }
+  .delay-4 { animation-delay: 550ms; }
+
+  /* Page transitions */
+  .page {
+    display: none;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+  }
+  .page.active { display: block; animation: fade-up 500ms ease-out; }
+
+  /* Demo-specific (kept) */
+  .terminal-scroll::-webkit-scrollbar { width: 6px; }
+  .terminal-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.15); border-radius: 3px; }
+
+  .node {
+    position: absolute;
+    transition: all 700ms cubic-bezier(0.34, 1.36, 0.64, 1);
+    opacity: 1;
+  }
+
+  .yn-btn { transition: all 200ms ease; }
+  .yn-btn:hover { transform: translateY(-1px); }
+  .yn-btn:active { transform: translateY(0) scale(0.98); }
+
+  @keyframes fly-left {
+    0% { opacity: 0; transform: translate(0, 0); }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-220px, 80px); }
+  }
+  @keyframes fly-right {
+    0% { opacity: 0; transform: translate(0, 0); }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translate(220px, 80px); }
+  }
+  .fly-left { animation: fly-left 2.4s ease-in-out infinite; }
+  .fly-right { animation: fly-right 2.4s ease-in-out infinite; }
+  .fly-right-delay { animation: fly-right 2.4s ease-in-out 1.2s infinite; }
+  .fly-left-delay { animation: fly-left 2.4s ease-in-out 1.2s infinite; }
+
+  @keyframes badge-in {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6) rotate(-8deg); }
+    60% { transform: translate(-50%, -50%) scale(1.05) rotate(2deg); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+  }
+  .badge-in { animation: badge-in 900ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+
+  [data-lucide] { width: 1em; height: 1em; }
+
+  /* Nav link active */
+  .nav-link {
+    position: relative;
+    transition: color 200ms ease;
+  }
+  .nav-link.active { color: #e2e8f0; }
+  .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -18px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(to right, #a78bfa, #22d3ee);
+    border-radius: 2px;
+  }
+
+  /* Hero "perimeter" SVG ring */
+  @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .spin-slow { animation: spin-slow 60s linear infinite; }
+  @keyframes spin-reverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+  .spin-reverse { animation: spin-reverse 90s linear infinite; }
+
+  /* Demo auto-play */
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .blink { animation: blink 1s steps(1) infinite; }
+  .qprog { position: relative; overflow: hidden; height: 2px; background: rgba(148,163,184,0.15); border-radius: 2px; margin-top: 8px; }
+  .qprog > span { display: block; height: 100%; width: 0%; background: linear-gradient(to right, #a78bfa, #22d3ee); transition: width linear; }
+</style>
+</head>
+
+<body>
+
+<!-- ============== HEADER ============== -->
+<header class="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md flex items-center justify-between px-6 h-14 shrink-0 z-30 relative">
+  <div class="flex items-center gap-8">
+    <div class="flex items-center gap-3">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center shadow-[0_0_18px_-2px_rgba(167,139,250,0.6)]">
+        <i data-lucide="shield-half" class="w-3.5 h-3.5 text-white"></i>
+      </div>
+      <span class="text-sm font-semibold text-slate-100">VibeGuard</span>
+    </div>
+    <nav class="flex items-center gap-7 text-sm text-slate-500">
+      <a href="#" data-page="landing" class="nav-link active hover:text-slate-200">Product</a>
+      <a href="#" data-page="risk" class="nav-link hover:text-slate-200">The risk</a>
+      <a href="#" data-page="usecase" class="nav-link hover:text-slate-200">Use case</a>
+      <a href="#" data-page="architecture" class="nav-link hover:text-slate-200">How it works</a>
+      <a href="#" data-page="demo" class="nav-link hover:text-slate-200">Live demo</a>
+      <a href="#" data-page="eval" class="nav-link hover:text-slate-200">Eval</a>
+      <a href="#" data-page="agents" class="nav-link hover:text-slate-200">For agents</a>
+    </nav>
+  </div>
+
+  <div class="flex items-center gap-4 mono text-[11px] text-slate-500">
+    <a href="https://github.com/Esther2524/vibeguard-mcp" target="_blank" class="flex items-center gap-1.5 hover:text-slate-300">
+      <i data-lucide="github" class="w-3 h-3"></i> github
+    </a>
+    <span class="flex items-center gap-1.5">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 ping-dot"></span>
+      <span>Cursor Hackathon</span>
+    </span>
+  </div>
+</header>
+
+<!-- ============== PAGE 1 · LANDING (Apple-style) ============== -->
+<section id="page-landing" class="page active landing-bg">
+
+  <!-- HERO -->
+  <div class="relative min-h-[88vh] flex flex-col items-center justify-center px-6 pt-20 pb-16 overflow-hidden">
+    <!-- Decorative rings -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <div class="relative w-[1100px] h-[1100px] max-w-full max-h-full">
+        <svg class="absolute inset-0 w-full h-full spin-slow opacity-[0.16]" viewBox="0 0 1100 1100">
+          <circle cx="550" cy="550" r="510" fill="none" stroke="rgba(167,139,250,0.6)" stroke-width="1" stroke-dasharray="6 14"/>
+        </svg>
+        <svg class="absolute inset-0 w-full h-full spin-reverse opacity-[0.12]" viewBox="0 0 1100 1100">
+          <circle cx="550" cy="550" r="400" fill="none" stroke="rgba(34,211,238,0.6)" stroke-width="1" stroke-dasharray="3 18"/>
+        </svg>
+        <svg class="absolute inset-0 w-full h-full spin-slow opacity-[0.08]" viewBox="0 0 1100 1100">
+          <circle cx="550" cy="550" r="290" fill="none" stroke="rgba(110,231,183,0.6)" stroke-width="1" stroke-dasharray="2 10"/>
+        </svg>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-gradient-to-br from-violet-500/15 via-cyan-500/10 to-transparent blur-3xl"></div>
+      </div>
+    </div>
+
+    <div class="relative text-center max-w-5xl">
+      <div class="mono text-[11px] tracking-[0.2em] uppercase text-white/40 mb-6 fade-up">A Privacy Guardian for Vibe Coders</div>
+
+      <h1 class="headline text-[56px] md:text-[110px] lg:text-[130px] fade-up delay-1">
+        Vibe freely.
+        <span class="block grad-text italic">We guard the rest.</span>
+      </h1>
+
+      <p class="mt-10 text-lg md:text-xl text-white/70 font-light max-w-2xl mx-auto leading-relaxed fade-up delay-2">
+        Scale your team,<br>
+        not your risk.
+      </p>
+
+      <div class="mt-12 flex items-center justify-center gap-3 flex-wrap fade-up delay-3">
+        <button onclick="goPage('demo')" class="group inline-flex items-center gap-2 px-7 py-3.5 bg-white text-black rounded-full text-sm font-medium hover:bg-white/90 transition">
+          Watch the demo
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="goPage('risk')" class="inline-flex items-center gap-2 px-7 py-3.5 border border-white/20 text-white rounded-full text-sm hover:bg-white/5 transition">
+          Why this matters
+        </button>
+      </div>
+
+      <div class="mt-16 flex justify-center fade-up delay-3">
+        <div class="flex flex-col items-center gap-2 text-white/30">
+          <span class="mono text-[10px] tracking-[0.2em] uppercase">Scroll</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 float-soft"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONE LINE STATEMENT + RISK FIGURE -->
+  <div class="py-28 md:py-40 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-20">
+        <p class="headline text-4xl md:text-6xl lg:text-7xl text-white/90 leading-[1.1]">
+          AI built your app fast.
+          <span class="block text-white/40 mt-3">It also left the keys</span>
+          <span class="block text-white/40">under the mat.</span>
+        </p>
+      </div>
+
+      <!-- 1 in 5 figure pulled from risk page -->
+      <div class="grid md:grid-cols-2 gap-12 items-center max-w-5xl mx-auto">
+        <div>
+          <div class="mono text-[10px] uppercase tracking-[0.2em] text-rose-400 mb-3">2026 research</div>
+          <div class="headline text-7xl md:text-8xl text-rose-300 leading-none mb-4">1 in 5</div>
+          <p class="text-lg text-white/80 font-light mb-3">vibe-coded apps leak a real secret in public.</p>
+          <p class="text-[13px] text-white/50 leading-relaxed">
+            Researchers scanned ~5,600 production AI-built apps. One out of every five exposed a working API key, password, or private credential to anyone who clicked <em>View Source</em>.
+          </p>
+        </div>
+        <div>
+          <div class="text-[10px] mono uppercase tracking-[0.2em] text-white/40 mb-3">Out of 100 vibe-coded apps</div>
+          <div class="grid grid-cols-10 gap-1.5">
+            <!-- 20 red squares, 80 grey -->
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <div class="aspect-square rounded bg-rose-500"></div>
+            <!-- 80 grey -->
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+            <div class="aspect-square rounded bg-white/10"></div>
+          </div>
+          <div class="mt-4 flex items-center gap-5 text-[11px] mono text-white/50">
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 rounded bg-rose-500"></div>
+              <span>leaks a real secret</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 rounded bg-white/10"></div>
+              <span>doesn't (yet)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT IT IS -->
+  <div class="py-24 md:py-32 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <div class="mono text-[11px] tracking-[0.2em] uppercase text-white/40 mb-4">What it is</div>
+        <h2 class="headline text-5xl md:text-7xl">
+          Hire help.<br>
+          <span class="text-white/40">Never the keys.</span>
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-2 max-w-5xl mx-auto">
+        <div class="feature-card rounded-3xl bg-white/[0.03] border border-white/[0.08] p-10">
+          <div class="text-5xl mb-6">📦</div>
+          <h3 class="serif text-2xl font-light text-white mb-3">Messy code,<br>fast.</h3>
+          <p class="text-white/50 text-[15px] leading-relaxed">AI shipped it. Real keys ended up in plain sight. Nobody warned the owner.</p>
+        </div>
+        <div class="feature-card rounded-3xl bg-white/[0.03] border border-white/[0.08] p-10">
+          <div class="text-5xl mb-6">🛡</div>
+          <h3 class="serif text-2xl font-light text-white mb-3">A guard<br>at the door.</h3>
+          <p class="text-white/50 text-[15px] leading-relaxed">VibeGuard reads the code, asks five plain questions, builds a safe handoff.</p>
+        </div>
+        <div class="feature-card rounded-3xl bg-white/[0.03] border border-white/[0.08] p-10">
+          <div class="text-5xl mb-6">✨</div>
+          <h3 class="serif text-2xl font-light text-white mb-3">Clean copy<br>for the team.</h3>
+          <p class="text-white/50 text-[15px] leading-relaxed">Contractor works on a sanitized twin. Real secrets stay where they belong.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO VIDEO -->
+  <div class="py-24 md:py-32 px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <div class="mono text-[11px] tracking-[0.2em] uppercase text-white/40 mb-4">Demo · 90 seconds</div>
+        <h2 class="headline text-5xl md:text-7xl">
+          Watch it
+          <span class="grad-text italic">happen.</span>
+        </h2>
+      </div>
+
+      <div class="relative">
+        <div class="absolute inset-0 -z-10 blur-3xl opacity-50">
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] rounded-full bg-gradient-to-br from-violet-500/30 via-cyan-500/30 to-emerald-500/20"></div>
+        </div>
+
+        <div class="rounded-[24px] p-1.5 bg-gradient-to-br from-violet-500/40 via-cyan-500/40 to-emerald-500/40">
+          <!--
+            ▼ DROP YOUR VIDEO HERE
+            Replace the <div class="video-frame">…</div> below with:
+              <video controls poster="poster.jpg" class="w-full h-full rounded-[20px]"><source src="demo.mp4"></video>
+              <iframe src="https://www.youtube.com/embed/VIDEO_ID" class="w-full h-full rounded-[20px]" allowfullscreen></iframe>
+          -->
+          <div class="video-frame" onclick="goPage('demo')">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="text-center px-6">
+                <div class="play-circle"></div>
+                <div class="mt-36 mono text-[11px] uppercase tracking-[0.2em] text-white/40">Click to open the interactive demo</div>
+              </div>
+            </div>
+            <div class="absolute top-6 left-6 right-6 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-2.5 h-2.5 rounded-full bg-white/30"></div>
+                <div class="w-2.5 h-2.5 rounded-full bg-white/30"></div>
+                <div class="w-2.5 h-2.5 rounded-full bg-white/30"></div>
+              </div>
+              <div class="mono text-[10px] text-white/30">demo.vibeguard.dev</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 flex justify-center gap-3 flex-wrap">
+        <button onclick="goPage('demo')" class="group flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/10 hover:border-white/30 hover:bg-white/5 transition">
+          <i data-lucide="play-circle" class="w-3.5 h-3.5 text-white/70"></i>
+          <span class="text-[13px] text-white/90">Run the interactive demo</span>
+        </button>
+        <a href="https://lively-storefront.lovable.app" target="_blank" class="group flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/10 hover:border-white/30 hover:bg-white/5 transition">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-white/70"></i>
+          <span class="text-[13px] text-white/90">See the demo shop</span>
+        </a>
+        <a href="https://github.com/ycecilia/agents/blob/main/shopify-store" target="_blank" class="group flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/10 hover:border-white/30 hover:bg-white/5 transition">
+          <i data-lucide="github" class="w-3.5 h-3.5 text-white/70"></i>
+          <span class="text-[13px] text-white/90">Source code</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 STEPS -->
+  <div class="py-24 md:py-32 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <div class="mono text-[11px] tracking-[0.2em] uppercase text-white/40 mb-4">How it works</div>
+        <h2 class="headline text-5xl md:text-7xl">
+          Three steps.
+          <span class="block text-white/40 italic">No jargon.</span>
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+        <div class="rounded-3xl bg-gradient-to-br from-violet-500/15 via-violet-500/5 to-transparent border border-violet-500/30 p-10 min-h-[340px] flex flex-col justify-between">
+          <div>
+            <div class="serif text-[88px] font-extralight text-violet-300/40 leading-none mb-2">01</div>
+            <h3 class="serif text-3xl font-light text-white mb-3">Reads the room.</h3>
+          </div>
+          <p class="text-white/60 text-[15px] leading-relaxed">
+            Looks at every file. Sorts into <span class="text-rose-300">secret,</span> <span class="text-amber-300">private,</span> and <span class="text-emerald-300">OK to share.</span>
+          </p>
+        </div>
+        <div class="rounded-3xl bg-gradient-to-br from-cyan-500/15 via-cyan-500/5 to-transparent border border-cyan-500/30 p-10 min-h-[340px] flex flex-col justify-between">
+          <div>
+            <div class="serif text-[88px] font-extralight text-cyan-300/40 leading-none mb-2">02</div>
+            <h3 class="serif text-3xl font-light text-white mb-3">Asks five questions.</h3>
+          </div>
+          <p class="text-white/60 text-[15px] leading-relaxed">
+            Plain English. <em>"Who's the contractor?"</em> <em>"What are they fixing?"</em>
+          </p>
+        </div>
+        <div class="rounded-3xl bg-gradient-to-br from-emerald-500/15 via-emerald-500/5 to-transparent border border-emerald-500/30 p-10 min-h-[340px] flex flex-col justify-between">
+          <div>
+            <div class="serif text-[88px] font-extralight text-emerald-300/40 leading-none mb-2">03</div>
+            <h3 class="serif text-3xl font-light text-white mb-3">Hands over a clean copy.</h3>
+          </div>
+          <p class="text-white/60 text-[15px] leading-relaxed">
+            Real secrets stripped. Fakes swapped in. Short brief for both sides.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="py-24 px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <div class="mono text-[11px] tracking-[0.2em] uppercase text-white/40 mb-4">Receipts</div>
+        <h3 class="headline text-4xl md:text-5xl text-white">It actually works.</h3>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-px bg-white/[0.06] rounded-3xl overflow-hidden border border-white/[0.08]">
+        <div class="bg-black p-8 text-center">
+          <div class="stat-num text-5xl md:text-6xl">3</div>
+          <div class="mt-2 text-[10px] mono uppercase tracking-wider text-white/40">MCPs in the loop</div>
+        </div>
+        <div class="bg-black p-8 text-center">
+          <div class="stat-num text-5xl md:text-6xl">36</div>
+          <div class="mt-2 text-[10px] mono uppercase tracking-wider text-white/40">/36 tests</div>
+        </div>
+        <div class="bg-black p-8 text-center">
+          <div class="stat-num text-5xl md:text-6xl">+78</div>
+          <div class="mt-2 text-[10px] mono uppercase tracking-wider text-white/40">pp skill lift</div>
+        </div>
+        <div class="bg-black p-8 text-center">
+          <div class="stat-num text-5xl md:text-6xl">0</div>
+          <div class="mt-2 text-[10px] mono uppercase tracking-wider text-white/40">real secrets shared</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL CTA -->
+  <div class="py-24 md:py-40 px-6">
+    <div class="max-w-4xl mx-auto text-center">
+      <h2 class="headline text-5xl md:text-8xl leading-[0.95]">
+        Vibe freely.
+        <span class="block grad-text italic">We guard the rest.</span>
+      </h2>
+      <p class="mt-10 text-white/60 text-lg">Open source. MIT. No extra API keys.</p>
+      <div class="mt-10 flex items-center justify-center gap-3 flex-wrap">
+        <button onclick="goPage('demo')" class="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-black rounded-full text-sm font-medium hover:bg-white/90 transition">
+          Open the interactive demo
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+        <a href="https://github.com/Esther2524/vibeguard-mcp" target="_blank" class="inline-flex items-center gap-2 px-7 py-3.5 border border-white/20 text-white rounded-full text-sm hover:bg-white/5 transition">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          Clone on GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom mini-footer -->
+  <div class="border-t border-white/[0.06] py-8 px-6">
+    <div class="max-w-6xl mx-auto text-center mono text-[10px] text-white/30">
+      Built for Cursor Hackathon · "Build what agents want"
+    </div>
+  </div>
+</section>
+
+<!-- ============== PAGE · THE RISK ============== -->
+<section id="page-risk" class="page bg-grid-fine">
+  <div class="max-w-5xl mx-auto px-6 py-12">
+
+    <!-- Hero -->
+    <div class="mb-10 text-center">
+      <span class="mono text-[10px] uppercase tracking-wider text-slate-500">Why this matters</span>
+      <h2 class="serif text-5xl mt-3 font-light">AI built it fast.</h2>
+      <h2 class="serif text-5xl mt-1 font-light bg-gradient-to-r from-rose-300 via-amber-300 to-rose-400 bg-clip-text text-transparent">Keys left under the mat.</h2>
+    </div>
+
+    <!-- Big hero stat -->
+    <div class="rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-950/30 to-slate-950/60 p-8 mb-8 glow-rose">
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <div class="mono text-[10px] uppercase tracking-wider text-rose-400 mb-2">2026 research</div>
+          <div class="flex items-baseline gap-3 mb-2">
+            <div class="serif text-7xl text-rose-300 font-light">1 in 5</div>
+          </div>
+          <div class="text-lg text-slate-100 font-medium mb-2">vibe-coded apps leak a real secret in public.</div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Researchers scanned ~5,600 production AI-built apps. One out of every five exposed a working API key, password, or private credential to anyone who clicked View Source.
+          </p>
+        </div>
+        <div>
+          <!-- Visual bar -->
+          <div class="space-y-2">
+            <div class="text-[10px] mono uppercase tracking-wider text-slate-500">Out of 100 vibe-coded apps</div>
+            <div class="grid grid-cols-10 gap-1.5">
+              <!-- 20 red squares, 80 grey -->
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <div class="aspect-square rounded bg-rose-500"></div>
+              <!-- 80 grey -->
+              <div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div>
+              <div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div>
+              <div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div>
+              <div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div>
+              <div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div>
+              <div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div>
+              <div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div>
+              <div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div><div class="aspect-square rounded bg-slate-800"></div>
+            </div>
+            <div class="flex items-center gap-3 text-[10px] mono text-slate-500 mt-3">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded bg-rose-500"></span> leaking</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded bg-slate-800 border border-slate-700"></span> clean (today)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Four stats grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-12">
+      <div class="rounded-xl border border-rose-500/30 bg-slate-900/40 p-4 text-center">
+        <div class="serif text-3xl text-rose-300 font-light">45%</div>
+        <div class="mono text-[10px] uppercase tracking-wider text-slate-500 mt-1">of AI-generated code</div>
+        <div class="text-[11px] text-slate-400 mt-1">has at least one security flaw <span class="text-slate-600">· Veracode 2026</span></div>
+      </div>
+      <div class="rounded-xl border border-rose-500/30 bg-slate-900/40 p-4 text-center">
+        <div class="serif text-3xl text-rose-300 font-light">25,000+</div>
+        <div class="mono text-[10px] uppercase tracking-wider text-slate-500 mt-1">unique secrets exposed</div>
+        <div class="text-[11px] text-slate-400 mt-1">in public vibe-coded sites <span class="text-slate-600">· RedHunt</span></div>
+      </div>
+      <div class="rounded-xl border border-rose-500/30 bg-slate-900/40 p-4 text-center">
+        <div class="serif text-3xl text-rose-300 font-light">48</div>
+        <div class="mono text-[10px] uppercase tracking-wider text-slate-500 mt-1">days exposed</div>
+        <div class="text-[11px] text-slate-400 mt-1">in Lovable's biggest incident <span class="text-slate-600">· TNW</span></div>
+      </div>
+      <div class="rounded-xl border border-rose-500/30 bg-slate-900/40 p-4 text-center">
+        <div class="serif text-3xl text-rose-300 font-light">18k</div>
+        <div class="mono text-[10px] uppercase tracking-wider text-slate-500 mt-1">user records</div>
+        <div class="text-[11px] text-slate-400 mt-1">leaked from one app last week</div>
+      </div>
+    </div>
+
+    <!-- What actually leaks · icon grid -->
+    <div class="mb-12">
+      <div class="mono text-[10px] uppercase tracking-wider text-slate-600 mb-4 text-center">What gets exposed</div>
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-3">
+        <div class="aspect-square rounded-xl border border-rose-500/40 bg-rose-950/20 flex flex-col items-center justify-center p-2 text-center">
+          <i data-lucide="key" class="w-7 h-7 text-rose-300 mb-2"></i>
+          <div class="text-[11px] text-slate-100 font-medium leading-tight">Payment<br>keys</div>
+        </div>
+        <div class="aspect-square rounded-xl border border-rose-500/40 bg-rose-950/20 flex flex-col items-center justify-center p-2 text-center">
+          <i data-lucide="cloud" class="w-7 h-7 text-rose-300 mb-2"></i>
+          <div class="text-[11px] text-slate-100 font-medium leading-tight">Cloud<br>access</div>
+        </div>
+        <div class="aspect-square rounded-xl border border-rose-500/40 bg-rose-950/20 flex flex-col items-center justify-center p-2 text-center">
+          <i data-lucide="lock-open" class="w-7 h-7 text-rose-300 mb-2"></i>
+          <div class="text-[11px] text-slate-100 font-medium leading-tight">Admin<br>passwords</div>
+        </div>
+        <div class="aspect-square rounded-xl border border-amber-500/40 bg-amber-950/20 flex flex-col items-center justify-center p-2 text-center">
+          <i data-lucide="users" class="w-7 h-7 text-amber-300 mb-2"></i>
+          <div class="text-[11px] text-slate-100 font-medium leading-tight">Customer<br>data</div>
+        </div>
+        <div class="aspect-square rounded-xl border border-amber-500/40 bg-amber-950/20 flex flex-col items-center justify-center p-2 text-center">
+          <i data-lucide="database" class="w-7 h-7 text-amber-300 mb-2"></i>
+          <div class="text-[11px] text-slate-100 font-medium leading-tight">Database<br>access</div>
+        </div>
+        <div class="aspect-square rounded-xl border border-amber-500/40 bg-amber-950/20 flex flex-col items-center justify-center p-2 text-center">
+          <i data-lucide="brain" class="w-7 h-7 text-amber-300 mb-2"></i>
+          <div class="text-[11px] text-slate-100 font-medium leading-tight">AI / OpenAI<br>keys</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Why this happens · single-line icon row -->
+    <div class="mb-12">
+      <div class="mono text-[10px] uppercase tracking-wider text-slate-600 mb-4 text-center">Why this keeps happening</div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-center">
+          <i data-lucide="zap" class="w-6 h-6 text-amber-300 mx-auto mb-2"></i>
+          <div class="text-xs text-slate-100 font-medium mb-1">AI ships "it works"</div>
+          <div class="text-[10px] text-slate-500">Not "it's safe"</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-center">
+          <i data-lucide="book-x" class="w-6 h-6 text-amber-300 mx-auto mb-2"></i>
+          <div class="text-xs text-slate-100 font-medium mb-1">Owner can't read code</div>
+          <div class="text-[10px] text-slate-500">A key looks like text</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-center">
+          <i data-lucide="eye-off" class="w-6 h-6 text-amber-300 mx-auto mb-2"></i>
+          <div class="text-xs text-slate-100 font-medium mb-1">No code review</div>
+          <div class="text-[10px] text-slate-500">Solo founders skip it</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-center">
+          <i data-lucide="user-plus" class="w-6 h-6 text-amber-300 mx-auto mb-2"></i>
+          <div class="text-xs text-slate-100 font-medium mb-1">Hiring is the moment</div>
+          <div class="text-[10px] text-slate-500">"Send everything"</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Why VibeGuard · compact -->
+    <div class="rounded-2xl border border-emerald-500/40 bg-emerald-950/15 p-5 mb-10 glow-emerald flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center shrink-0">
+        <i data-lucide="shield-half" class="w-6 h-6 text-emerald-300"></i>
+      </div>
+      <div>
+        <div class="mono text-[10px] uppercase tracking-wider text-emerald-400">Why VibeGuard exists</div>
+        <div class="serif text-xl text-slate-100 font-light mt-0.5">A guard that speaks <em>owner</em>, not <em>engineer</em>.</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+      <div>
+        <div class="text-sm text-slate-300 font-medium">See it happen in a real story.</div>
+        <div class="text-xs text-slate-500 mt-1">Mark hires Sarah · 4 scenes · 90 seconds.</div>
+      </div>
+      <button onclick="goPage('usecase')" class="group inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-xs uppercase tracking-[0.2em] rounded-md hover:opacity-90 transition">
+        Meet Mark and Sarah
+        <span class="transition-transform group-hover:translate-x-1">→</span>
+      </button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============== PAGE · USE CASE ============== -->
+<section id="page-usecase" class="page bg-grid-fine">
+  <div class="max-w-5xl mx-auto px-6 py-12">
+
+    <!-- Hero -->
+    <div class="mb-12 text-center">
+      <span class="mono text-[10px] uppercase tracking-wider text-slate-500">A story in four scenes</span>
+      <h2 class="serif text-5xl mt-3 font-light">Mark hires Sarah.</h2>
+      <p class="mt-3 text-slate-400">Watch what happens to his shop's code.</p>
+    </div>
+
+    <!-- Cast -->
+    <div class="flex items-center justify-center gap-12 mb-14">
+      <!-- Mark (owner) -->
+      <div class="text-center">
+        <div class="w-24 h-24 rounded-full bg-violet-500/15 border-2 border-violet-500/50 p-1 overflow-hidden glow-violet">
+          <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Mark&backgroundColor=ddd6fe" class="w-full h-full rounded-full" alt="Mark" />
+        </div>
+        <div class="mt-2 text-sm text-slate-100 font-medium">Mark</div>
+        <div class="mono text-[10px] text-violet-400">shop owner</div>
+      </div>
+
+      <!-- handshake -->
+      <div class="text-3xl text-slate-600">↔</div>
+
+      <!-- Sarah (contractor) -->
+      <div class="text-center">
+        <div class="w-24 h-24 rounded-full bg-cyan-500/15 border-2 border-cyan-500/50 p-1 overflow-hidden glow-cyan">
+          <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Sarah&backgroundColor=cffafe" class="w-full h-full rounded-full" alt="Sarah" />
+        </div>
+        <div class="mt-2 text-sm text-slate-100 font-medium">Sarah</div>
+        <div class="mono text-[10px] text-cyan-400">contractor</div>
+      </div>
+
+      <!-- + -->
+      <div class="text-3xl text-slate-600">+</div>
+
+      <!-- AI agent -->
+      <div class="text-center">
+        <div class="w-24 h-24 rounded-full bg-rose-500/15 border-2 border-rose-500/50 flex items-center justify-center glow-rose">
+          <i data-lucide="bot" class="w-10 h-10 text-rose-300"></i>
+        </div>
+        <div class="mt-2 text-sm text-slate-100 font-medium">Sarah's AI</div>
+        <div class="mono text-[10px] text-rose-400">indexes everything</div>
+      </div>
+    </div>
+
+    <!-- LIVE SHOP LINK · placeholder URL — swap to your Lovable preview -->
+    <div class="rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-950/30 via-amber-900/10 to-transparent p-5 mb-8">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
+            <i data-lucide="shopping-bag" class="w-5 h-5 text-amber-300"></i>
+          </div>
+          <div>
+            <div class="mono text-[10px] uppercase tracking-wider text-amber-400 mb-0.5">Want to see the shop first?</div>
+            <div class="text-sm text-slate-100 font-medium">Mark's actual store · live preview</div>
+            <div class="text-xs text-slate-400 mt-0.5">Built on Lovable. Looks polished. Has every secret glued in.</div>
+          </div>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <a href="https://lively-storefront.lovable.app" target="_blank"
+             class="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500/15 border border-amber-500/40 text-amber-200 hover:bg-amber-500/25 transition rounded-md mono text-xs">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            Open the shop
+          </a>
+          <a href="https://github.com/ycecilia/shopify-store" target="_blank"
+             class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 border border-slate-700 text-slate-300 hover:border-slate-500 transition rounded-md mono text-xs">
+            <i data-lucide="github" class="w-3.5 h-3.5"></i>
+            Source
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 1 — Mark (owner) builds -->
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/30 p-6 mb-5">
+      <div class="flex items-start gap-5">
+        <div class="shrink-0 w-16 h-16 rounded-full bg-violet-500/15 border-2 border-violet-500/50 overflow-hidden">
+          <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Mark&backgroundColor=ddd6fe" class="w-full h-full rounded-full" alt="Mark" />
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="mono text-[10px] px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">Scene 1</span>
+            <span class="text-sm text-slate-300 font-medium">Mark builds his shop with AI.</span>
+          </div>
+          <div class="bg-violet-500/10 border border-violet-500/30 rounded-2xl rounded-tl-sm p-3 max-w-xl text-sm text-slate-100 mb-3">
+            <div class="mono text-[9px] uppercase tracking-wider text-violet-400 mb-1">Mark</div>
+            "I just wanted soap online. Lovable did the design. Cursor wrote the checkout. It works! Mostly."
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="mono text-[10px] px-2 py-1 rounded bg-slate-800 text-slate-400">✓ pretty homepage</span>
+            <span class="mono text-[10px] px-2 py-1 rounded bg-slate-800 text-slate-400">✓ Stripe checkout</span>
+            <span class="mono text-[10px] px-2 py-1 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">⚠ keys glued into the code</span>
+            <span class="mono text-[10px] px-2 py-1 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">⚠ no separate "secrets file"</span>
+            <span class="mono text-[10px] px-2 py-1 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">⚠ password in plain sight</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 2 — Mark hires Sarah -->
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/30 p-6 mb-5">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="mono text-[10px] px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">Scene 2</span>
+        <span class="text-sm text-slate-300 font-medium">Sales pick up. Mark hires a freelancer.</span>
+      </div>
+
+      <!-- Mark on the left -->
+      <div class="flex items-start gap-3 mb-3 max-w-2xl">
+        <div class="shrink-0 w-12 h-12 rounded-full bg-violet-500/15 border-2 border-violet-500/50 overflow-hidden">
+          <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Mark&backgroundColor=ddd6fe" class="w-full h-full rounded-full" alt="Mark" />
+        </div>
+        <div class="bg-violet-500/10 border border-violet-500/30 rounded-2xl rounded-tl-sm p-3 text-sm text-slate-100">
+          <div class="mono text-[9px] uppercase tracking-wider text-violet-400 mb-1">Mark</div>
+          "Hey Sarah — can you fix the layout on mobile? I'll share the repo."
+        </div>
+      </div>
+
+      <!-- Sarah on the right -->
+      <div class="flex items-start gap-3 justify-end max-w-2xl ml-auto">
+        <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-2xl rounded-tr-sm p-3 text-sm text-slate-100">
+          <div class="mono text-[9px] uppercase tracking-wider text-cyan-400 mb-1 text-right">Sarah</div>
+          "Sure thing. I'll clone it now. My AI assistant will read through it tonight."
+        </div>
+        <div class="shrink-0 w-12 h-12 rounded-full bg-cyan-500/15 border-2 border-cyan-500/50 overflow-hidden">
+          <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Sarah&backgroundColor=cffafe" class="w-full h-full rounded-full" alt="Sarah" />
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 3 — the danger (Sarah's AI reads Mark's code) -->
+    <div class="rounded-2xl border border-rose-500/40 bg-rose-950/15 p-6 mb-5 glow-rose">
+      <div class="flex items-start gap-5">
+        <div class="shrink-0 w-16 h-16 rounded-full bg-rose-500/15 border-2 border-rose-500/50 flex items-center justify-center">
+          <i data-lucide="bot" class="w-7 h-7 text-rose-300"></i>
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="mono text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">Scene 3 · the danger</span>
+            <span class="text-sm text-slate-100 font-semibold">Sarah's AI reads everything Mark ever wrote.</span>
+          </div>
+          <div class="bg-rose-500/10 border border-rose-500/30 rounded-2xl rounded-tl-sm p-3 max-w-xl text-sm text-slate-100 mb-4">
+            <div class="mono text-[9px] uppercase tracking-wider text-rose-300 mb-1">Sarah's AI agent</div>
+            "Indexing 85 files… found 5 passwords, 3 cloud keys, a list of every customer order. Ready to help."
+          </div>
+
+          <!-- Visual: what the AI sees -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="rounded-lg border border-rose-500/30 bg-slate-900/60 p-3">
+              <i data-lucide="key" class="w-5 h-5 text-rose-400 mx-auto"></i>
+              <div class="mono text-[10px] mt-1.5 text-rose-300">Stripe key</div>
+              <div class="text-[10px] text-slate-500">in code, twice</div>
+            </div>
+            <div class="rounded-lg border border-rose-500/30 bg-slate-900/60 p-3">
+              <i data-lucide="cloud" class="w-5 h-5 text-rose-400 mx-auto"></i>
+              <div class="mono text-[10px] mt-1.5 text-rose-300">AWS access</div>
+              <div class="text-[10px] text-slate-500">full bucket</div>
+            </div>
+            <div class="rounded-lg border border-rose-500/30 bg-slate-900/60 p-3">
+              <i data-lucide="lock-open" class="w-5 h-5 text-rose-400 mx-auto"></i>
+              <div class="mono text-[10px] mt-1.5 text-rose-300">Admin password</div>
+              <div class="text-[10px] text-slate-500">plain text</div>
+            </div>
+            <div class="rounded-lg border border-rose-500/30 bg-slate-900/60 p-3">
+              <i data-lucide="users" class="w-5 h-5 text-rose-400 mx-auto"></i>
+              <div class="mono text-[10px] mt-1.5 text-rose-300">Order history</div>
+              <div class="text-[10px] text-slate-500">customer data</div>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-400 mt-4">
+            <strong class="text-slate-200">Mark has no idea this happened.</strong> He just shared a link.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 4 — VibeGuard talks to Mark -->
+    <div class="rounded-2xl border border-emerald-500/40 bg-emerald-950/15 p-6 mb-12 glow-emerald">
+      <div class="flex items-start gap-5">
+        <div class="shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-violet-500/30 to-cyan-500/30 border-2 border-emerald-500/50 flex items-center justify-center">
+          <i data-lucide="shield-half" class="w-8 h-8 text-emerald-300"></i>
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Scene 4 · VibeGuard</span>
+            <span class="text-sm text-slate-100 font-semibold">A guard at the door. Mark answers 5 plain-English questions.</span>
+          </div>
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl rounded-tl-sm p-3 max-w-xl text-sm text-slate-100 mb-4">
+            <div class="mono text-[9px] uppercase tracking-wider text-emerald-300 mb-1">VibeGuard</div>
+            "Hey Mark — Sarah only needs to fix the layout. Should I give her AI a copy of just the design files? Real keys stay with you."
+          </div>
+
+          <!-- The split -->
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="rounded-lg border border-cyan-500/30 bg-slate-900/40 p-3">
+              <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="package-open" class="w-4 h-4 text-cyan-300"></i>
+                <span class="text-xs text-slate-100 font-medium">Sarah gets a clean copy</span>
+              </div>
+              <ul class="text-[11px] text-slate-400 space-y-1">
+                <li>✓ Just the design files she needs</li>
+                <li>✓ Fake placeholder data (no real customers)</li>
+                <li>✓ Pretend "test" keys — safe to play with</li>
+                <li>✓ A note explaining what she can &amp; can't touch</li>
+              </ul>
+            </div>
+            <div class="rounded-lg border border-violet-500/30 bg-slate-900/40 p-3">
+              <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="lock" class="w-4 h-4 text-violet-300"></i>
+                <span class="text-xs text-slate-100 font-medium">Mark keeps the real stuff</span>
+              </div>
+              <ul class="text-[11px] text-slate-400 space-y-1">
+                <li>✓ Real payment keys never leave his laptop</li>
+                <li>✓ Customer order list stays private</li>
+                <li>✓ Admin password rotated automatically</li>
+                <li>✓ A short memo telling him what changed</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Outcome banner -->
+    <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-5 flex items-center justify-between gap-6 mb-10">
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center">
+          <i data-lucide="check" class="w-5 h-5 text-emerald-400"></i>
+        </div>
+        <div>
+          <div class="text-sm text-slate-100 font-medium">Outcome</div>
+          <div class="text-xs text-slate-400">Sarah fixes the layout. Mark's secrets never crossed the line. Nobody had to read a security manual.</div>
+        </div>
+      </div>
+      <a href="https://github.com/ycecilia/shopify-store" target="_blank" class="shrink-0 mono text-[11px] px-3 py-2 rounded-md border border-slate-700 text-slate-400 hover:text-slate-200 hover:border-slate-500 transition flex items-center gap-1.5">
+        <i data-lucide="github" class="w-3 h-3"></i> demo repo
+      </a>
+    </div>
+
+    <!-- CTAs -->
+    <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+      <div>
+        <div class="text-sm text-slate-300 font-medium">How does the guard actually work?</div>
+        <div class="text-xs text-slate-500 mt-1">Two helpers plus VibeGuard make the perimeter.</div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="goPage('architecture')" class="text-sm px-5 py-3 rounded-md border border-slate-700 text-slate-300 hover:bg-slate-900 transition">
+          How it works
+        </button>
+        <button onclick="goPage('demo')" class="group inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-xs uppercase tracking-[0.2em] rounded-md hover:opacity-90 transition">
+          See it live
+          <span class="transition-transform group-hover:translate-x-1">→</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============== PAGE 2 · ARCHITECTURE ============== -->
+<section id="page-architecture" class="page bg-grid-fine">
+  <div class="max-w-6xl mx-auto px-6 py-12">
+
+    <!-- Hero -->
+    <div class="mb-12">
+      <span class="mono text-[10px] uppercase tracking-wider text-slate-500">How it works</span>
+      <h2 class="serif text-5xl mt-2 font-light">Three helpers. One guard.</h2>
+      <p class="mt-4 max-w-2xl text-slate-400">
+        VibeGuard works like a small team. One helper learns your code. One looks for what's risky. One does the handoff.
+      </p>
+    </div>
+
+    <!-- ACCESS SPLIT VISUALIZATION -->
+    <div class="mb-14">
+      <div class="mono text-[10px] uppercase tracking-wider text-slate-600 mb-4">How access gets divided · frontend contractor example</div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-950/40 p-6">
+        <p class="text-sm text-slate-300 mb-6 max-w-3xl">
+          Sarah is hired as a <span class="text-cyan-300 font-medium">frontend contractor</span>. She only needs the design files — buttons, layouts, styles. The guard makes sure that's <em>all</em> she gets.
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- Sarah's side (contractor, frontend only) -->
+          <div class="rounded-xl border-2 border-cyan-500/40 bg-cyan-950/10 p-5 relative glow-cyan">
+            <div class="absolute -top-3 left-5 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-500/40 mono text-[10px] uppercase tracking-wider text-cyan-300">Sarah · contractor</div>
+            <div class="flex items-center gap-3 mb-4 mt-2">
+              <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-cyan-500/50">
+                <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Sarah&backgroundColor=cffafe" class="w-full h-full" alt="Sarah"/>
+              </div>
+              <div>
+                <div class="text-sm text-slate-100 font-medium">What Sarah sees</div>
+                <div class="text-[11px] text-cyan-300">frontend only</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 mono text-[12px] mb-4">
+              <div class="text-slate-300 flex items-center gap-2"><i data-lucide="folder" class="w-3 h-3 text-cyan-400"></i> store-frontend/</div>
+              <div class="pl-5 text-emerald-400/90">✓ src/routes/index.tsx</div>
+              <div class="pl-5 text-emerald-400/90">✓ src/routes/shop.tsx</div>
+              <div class="pl-5 text-emerald-400/90">✓ src/components/</div>
+              <div class="pl-5 text-emerald-400/90">✓ src/styles.css</div>
+              <div class="pl-5 text-emerald-400/90">✓ src/lib/mocks.ts <span class="text-slate-500 text-[10px]">(fake data)</span></div>
+            </div>
+
+            <div class="space-y-1 mono text-[11px] pt-3 border-t border-cyan-500/20">
+              <div class="text-cyan-300 mb-1">She can:</div>
+              <div class="text-slate-400">· Edit buttons, layouts, animations</div>
+              <div class="text-slate-400">· Test against fake data</div>
+              <div class="text-slate-400">· Run the site locally</div>
+            </div>
+          </div>
+
+          <!-- Mark's side (owner, everything) -->
+          <div class="rounded-xl border-2 border-violet-500/40 bg-violet-950/10 p-5 relative glow-violet">
+            <div class="absolute -top-3 left-5 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-500/40 mono text-[10px] uppercase tracking-wider text-violet-300">Mark · owner (stays private)</div>
+            <div class="flex items-center gap-3 mb-4 mt-2">
+              <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-violet-500/50">
+                <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Mark&backgroundColor=ddd6fe" class="w-full h-full" alt="Mark"/>
+              </div>
+              <div>
+                <div class="text-sm text-slate-100 font-medium">What Mark keeps</div>
+                <div class="text-[11px] text-violet-300">everything sensitive</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 mono text-[12px] mb-4">
+              <div class="text-slate-300 flex items-center gap-2"><i data-lucide="folder-lock" class="w-3 h-3 text-rose-400"></i> store-private/ <span class="text-rose-400 text-[10px]">🔒</span></div>
+              <div class="pl-5 text-rose-400/90">⊘ src/lib/config.ts <span class="text-slate-500 text-[10px]">(real keys)</span></div>
+              <div class="pl-5 text-rose-400/90">⊘ src/lib/stripe_stuff.ts</div>
+              <div class="pl-5 text-rose-400/90">⊘ src/lib/database_stuff.ts</div>
+              <div class="pl-5 text-rose-400/90">⊘ .env</div>
+              <div class="pl-5 text-rose-400/90">⊘ customer order data</div>
+            </div>
+
+            <div class="space-y-1 mono text-[11px] pt-3 border-t border-violet-500/20">
+              <div class="text-violet-300 mb-1">Sarah never sees:</div>
+              <div class="text-slate-400">· Real Stripe / AWS / Google keys</div>
+              <div class="text-slate-400">· Customer emails, orders</div>
+              <div class="text-slate-400">· Admin password</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Permission wall illustration -->
+        <div class="mt-6 flex items-center gap-3 justify-center text-[11px] text-slate-500">
+          <span class="mono px-2 py-1 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">FRONTEND ONLY</span>
+          <span class="mono text-rose-400 text-base">←‖→</span>
+          <span class="mono px-2 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-300">PRIVATE · NEVER CROSSES</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workflow flowchart (inline SVG) -->
+    <div class="mb-14">
+      <div class="mono text-[10px] uppercase tracking-wider text-slate-600 mb-4">The workflow · decisions, not just steps</div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-950/40 p-6 overflow-x-auto">
+        <svg viewBox="0 0 720 940" xmlns="http://www.w3.org/2000/svg" class="w-full max-w-3xl mx-auto block" font-family="Inter, system-ui, sans-serif">
+          <defs>
+            <marker id="vg-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+            </marker>
+            <filter id="vg-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="6" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Box 1: Mark's codebase -->
+          <g>
+            <rect x="220" y="20" width="280" height="76" rx="12" fill="#1c1c20" stroke="#3f3f46" stroke-width="1.5"/>
+            <text x="360" y="50" text-anchor="middle" font-size="13" font-weight="600" fill="#e2e8f0">Mark's codebase</text>
+            <text x="360" y="72" text-anchor="middle" font-size="11" fill="#94a3b8">messy, has secrets</text>
+            <text x="360" y="92" text-anchor="middle" font-size="11" fill="#64748b">📦</text>
+          </g>
+          <line x1="360" y1="96" x2="360" y2="124" stroke="#64748b" stroke-width="2" marker-end="url(#vg-arr)"/>
+
+          <!-- Box 2: Nia -->
+          <g>
+            <rect x="220" y="126" width="280" height="82" rx="12" fill="#1e1b2e" stroke="#5b21b6" stroke-width="2"/>
+            <text x="240" y="146" font-size="10" font-weight="700" fill="#a78bfa" letter-spacing="1.5">STEP 1</text>
+            <text x="240" y="172" font-size="15" font-weight="700" fill="#c4b5fd">Nia · the librarian</text>
+            <text x="240" y="192" font-size="11" fill="#cbd5e1">Reads every file, makes a map</text>
+          </g>
+          <line x1="360" y1="208" x2="360" y2="236" stroke="#64748b" stroke-width="2" marker-end="url(#vg-arr)"/>
+
+          <!-- Box 3: Greptile -->
+          <g>
+            <rect x="220" y="238" width="280" height="82" rx="12" fill="#2a0f12" stroke="#7f1d1d" stroke-width="2"/>
+            <text x="240" y="258" font-size="10" font-weight="700" fill="#f87171" letter-spacing="1.5">STEP 2</text>
+            <text x="240" y="284" font-size="15" font-weight="700" fill="#fca5a5">Greptile · the bouncer</text>
+            <text x="240" y="304" font-size="11" fill="#cbd5e1">Hunts for keys, passwords, leaks</text>
+          </g>
+          <line x1="360" y1="320" x2="360" y2="348" stroke="#64748b" stroke-width="2" marker-end="url(#vg-arr)"/>
+
+          <!-- Diamond: Decision -->
+          <g>
+            <polygon points="360,348 488,410 360,472 232,410" fill="#1f1611" stroke="#b35400" stroke-width="2"/>
+            <text x="360" y="404" text-anchor="middle" font-size="12" font-weight="700" fill="#fdba74">Found anything</text>
+            <text x="360" y="422" text-anchor="middle" font-size="12" font-weight="700" fill="#fdba74">sensitive?</text>
+          </g>
+
+          <!-- Yes branch (to left) -->
+          <path d="M 232 410 Q 110 410 110 510" stroke="#64748b" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#vg-arr)"/>
+          <rect x="155" y="408" width="38" height="20" rx="10" fill="#1f1611" stroke="#b35400" stroke-width="1"/>
+          <text x="174" y="423" text-anchor="middle" font-size="11" font-weight="700" fill="#fdba74">yes</text>
+
+          <!-- No branch (to right) -->
+          <path d="M 488 410 Q 610 410 610 510" stroke="#64748b" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#vg-arr)"/>
+          <rect x="527" y="408" width="34" height="20" rx="10" fill="#1f1611" stroke="#b35400" stroke-width="1"/>
+          <text x="544" y="423" text-anchor="middle" font-size="11" font-weight="700" fill="#fdba74">no</text>
+
+          <!-- Box 4: Ask 5 questions -->
+          <g>
+            <rect x="20" y="510" width="270" height="110" rx="12" fill="#0c1e2c" stroke="#1e6fa6" stroke-width="2"/>
+            <text x="40" y="532" font-size="10" font-weight="700" fill="#7dd3fc" letter-spacing="1.5">STEP 3a</text>
+            <text x="40" y="556" font-size="14" font-weight="700" fill="#7dd3fc">VibeGuard asks Mark</text>
+            <text x="40" y="574" font-size="11" fill="#cbd5e1">5 plain questions:</text>
+            <text x="40" y="591" font-size="10" fill="#94a3b8">· who? · what are they fixing?</text>
+            <text x="40" y="606" font-size="10" fill="#94a3b8">· which files? · DB access? · read-only?</text>
+          </g>
+
+          <!-- Box 5: Nothing risky -->
+          <g>
+            <rect x="430" y="510" width="270" height="110" rx="12" fill="#0c1f15" stroke="#14532d" stroke-width="2"/>
+            <text x="450" y="532" font-size="10" font-weight="700" fill="#10b981" letter-spacing="1.5">STEP 3b</text>
+            <text x="450" y="556" font-size="14" font-weight="700" fill="#6ee7b7">Nothing risky</text>
+            <text x="450" y="578" font-size="11" fill="#cbd5e1">rare case</text>
+            <text x="450" y="600" font-size="10" fill="#94a3b8">skip the question phase</text>
+          </g>
+
+          <!-- Converge arrows to Build -->
+          <path d="M 155 620 Q 155 660 280 690" stroke="#64748b" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#vg-arr)"/>
+          <path d="M 565 620 Q 565 660 440 690" stroke="#64748b" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#vg-arr)"/>
+
+          <!-- Box 6: Build clean copy -->
+          <g>
+            <rect x="220" y="694" width="280" height="86" rx="12" fill="#0c1f15" stroke="#14532d" stroke-width="2"/>
+            <text x="240" y="714" font-size="10" font-weight="700" fill="#10b981" letter-spacing="1.5">STEP 4</text>
+            <text x="240" y="738" font-size="15" font-weight="700" fill="#6ee7b7">Build a clean copy</text>
+            <text x="240" y="756" font-size="11" fill="#cbd5e1">Strip real secrets</text>
+            <text x="240" y="770" font-size="11" fill="#cbd5e1">Swap in safe fakes</text>
+          </g>
+          <line x1="360" y1="780" x2="360" y2="808" stroke="#64748b" stroke-width="2" marker-end="url(#vg-arr)"/>
+
+          <!-- Box 7: Notes -->
+          <g>
+            <rect x="220" y="810" width="280" height="62" rx="12" fill="#0c1f15" stroke="#14532d" stroke-width="2"/>
+            <text x="360" y="834" text-anchor="middle" font-size="13" font-weight="600" fill="#6ee7b7">Write 2 short notes</text>
+            <text x="360" y="854" text-anchor="middle" font-size="10" fill="#94a3b8">owner memo · contractor brief</text>
+          </g>
+          <line x1="360" y1="872" x2="360" y2="892" stroke="#64748b" stroke-width="2" marker-end="url(#vg-arr)"/>
+
+          <!-- Box 8: Result -->
+          <g filter="url(#vg-glow)">
+            <rect x="160" y="892" width="400" height="42" rx="14" fill="#0c1f15" stroke="#10b981" stroke-width="2.5"/>
+            <text x="360" y="918" text-anchor="middle" font-size="13" font-weight="700" fill="#6ee7b7">✨ Sarah gets clean copy · Mark keeps real keys</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Three helper cards (compact, plain language) -->
+    <div class="mb-14">
+      <div class="mono text-[10px] uppercase tracking-wider text-slate-600 mb-4">Meet the helpers</div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-violet-500/30 bg-slate-900/40 p-5 glow-violet">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-violet-500/20 border border-violet-500/50 flex items-center justify-center">
+              <i data-lucide="book-open" class="w-4 h-4 text-violet-300"></i>
+            </div>
+            <span class="text-base text-violet-200 font-semibold">Nia</span>
+          </div>
+          <div class="text-xs text-violet-300/80 italic mb-2">the librarian</div>
+          <p class="text-sm text-slate-300 leading-snug">Reads your whole codebase and remembers what's in it — so the guard can ask <em>smart</em> questions, not generic ones.</p>
+        </div>
+
+        <div class="rounded-xl border border-rose-500/30 bg-slate-900/40 p-5 glow-rose">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-rose-500/20 border border-rose-500/50 flex items-center justify-center">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-rose-300"></i>
+            </div>
+            <span class="text-base text-rose-200 font-semibold">Greptile</span>
+          </div>
+          <div class="text-xs text-rose-300/80 italic mb-2">the bouncer</div>
+          <p class="text-sm text-slate-300 leading-snug">Sweeps your code for anything secret — keys, passwords, customer data — and flags it before anything leaves the house.</p>
+        </div>
+
+        <div class="rounded-xl border border-emerald-500/30 bg-slate-900/40 p-5 glow-emerald">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center">
+              <i data-lucide="shield-half" class="w-4 h-4 text-emerald-300"></i>
+            </div>
+            <span class="text-base text-emerald-200 font-semibold">VibeGuard</span>
+          </div>
+          <div class="text-xs text-emerald-300/80 italic mb-2">the dispatcher</div>
+          <p class="text-sm text-slate-300 leading-snug">Asks you 5 plain questions, then puts together a clean copy of the code for your contractor. Real secrets stay home.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+      <div>
+        <div class="text-sm text-slate-300 font-medium">Want to see it run?</div>
+        <div class="text-xs text-slate-500 mt-1">Live demo takes about a minute.</div>
+      </div>
+      <button
+        onclick="goPage('demo')"
+        class="group inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-xs uppercase tracking-[0.2em] rounded-md hover:opacity-90 transition"
+      >
+        Run the demo
+        <span class="transition-transform group-hover:translate-x-1">→</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============== PAGE 3 · LIVE DEMO ============== -->
+<section id="page-demo" class="page bg-grid">
+  <main class="grid grid-cols-[400px_1fr] min-h-0 h-full">
+
+    <!-- LEFT: TERMINAL -->
+    <aside class="border-r border-slate-800/80 bg-slate-950/40 backdrop-blur-sm flex flex-col min-h-0">
+      <div class="border-b border-slate-800/80 px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2 mono text-[11px] text-slate-400">
+          <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+          <span>agent.terminal</span>
+        </div>
+        <div class="flex gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-rose-500/70"></span>
+          <span class="w-2 h-2 rounded-full bg-amber-500/70"></span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500/70"></span>
+        </div>
+      </div>
+
+      <div id="messages" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 terminal-scroll">
+        <div class="mono text-[10px] text-slate-600 msg-in">
+          <span class="text-emerald-400">✓</span> agent ready · listening for instructions
+        </div>
+      </div>
+
+      <div class="border-t border-slate-800/80 p-3">
+        <div class="flex gap-2 items-center">
+          <span class="mono text-emerald-400 text-sm">›</span>
+          <div
+            id="user-input"
+            class="flex-1 bg-slate-900/60 border border-slate-800 rounded-md px-3 py-2 text-sm text-slate-100 mono min-h-[36px] flex items-center"
+          ><span id="cursor-blink" class="inline-block w-1.5 h-3.5 bg-violet-400/70 ml-0.5 align-middle blink"></span></div>
+          <button id="replay-btn" onclick="autoPlay(true)" class="px-3 py-2 rounded-md bg-violet-500/15 border border-violet-500/40 text-violet-300 hover:bg-violet-500/25 transition text-xs mono flex items-center gap-1.5">
+            <i data-lucide="play" class="w-3 h-3"></i>
+            <span id="replay-label">play</span>
+          </button>
+        </div>
+        <div class="mono text-[10px] text-slate-600 mt-2 flex items-center justify-between">
+          <span id="demo-status">▸ idle · click play or wait</span>
+          <span class="text-slate-700">auto-advance · ~3s</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: VISUALIZATION -->
+    <section class="relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 px-6 py-3 flex items-center justify-between z-10 pointer-events-none">
+        <div>
+          <div class="mono text-[10px] uppercase tracking-wider text-slate-500">Digital Twin</div>
+          <div class="text-sm text-slate-300 font-medium" id="phase-title">Current state · monorepo</div>
+        </div>
+        <div class="mono text-[10px] text-slate-600 flex items-center gap-2">
+          <i data-lucide="zap" class="w-3 h-3"></i>
+          live · synced from filesystem
+        </div>
+      </div>
+
+      <svg id="lines" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none"></svg>
+
+      <div id="stage" class="relative w-full h-full">
+
+        <!-- OWNER AGENT -->
+        <div id="owner-agent" class="node" style="left: 50%; top: 90px; transform: translate(-50%, 0);">
+          <div class="flex flex-col items-center">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-500/20 to-violet-700/10 border border-violet-500/40 flex items-center justify-center glow-violet pulse-soft">
+              <i data-lucide="cpu" class="w-8 h-8 text-violet-300"></i>
+            </div>
+            <div class="mt-2 text-center">
+              <div class="text-xs text-slate-200 font-medium">Owner Agent</div>
+              <div class="mono text-[10px] text-violet-400/80">full access</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTRACTOR AGENT -->
+        <div id="contractor-agent" class="node" style="left: 50%; top: 90px; opacity: 0; transform: translate(-50%, 0) scale(0.6); pointer-events: none;">
+          <div class="flex flex-col items-center">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-cyan-700/10 border border-cyan-500/40 flex items-center justify-center glow-cyan">
+              <i data-lucide="user-cog" class="w-8 h-8 text-cyan-300"></i>
+            </div>
+            <div class="mt-2 text-center">
+              <div class="text-xs text-slate-200 font-medium">Contractor Agent</div>
+              <div class="mono text-[10px] text-cyan-400/80">scoped · frontend only</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MONO REPO -->
+        <div id="mono-repo" class="node" style="left: 50%; top: 280px; transform: translate(-50%, 0);">
+          <div class="w-72 rounded-2xl bg-slate-900/80 border border-amber-500/40 p-4 glow-amber">
+            <div class="flex items-center gap-2 mb-2">
+              <i data-lucide="folder-tree" class="w-4 h-4 text-amber-400"></i>
+              <span class="mono text-xs text-amber-300">shopify-store/</span>
+              <span class="ml-auto mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">messy</span>
+            </div>
+            <div class="space-y-1 mono text-[11px] text-slate-400">
+              <div>├── src/routes/</div>
+              <div>├── src/lib/stripe_stuff.ts</div>
+              <div class="text-rose-400/80">├── src/lib/config.ts <span class="text-rose-500">⚠ 8 secrets</span></div>
+              <div>├── src/lib/database_stuff.ts</div>
+              <div>└── src/components/</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FRONTEND REPO -->
+        <div id="frontend-repo" class="node" style="left: 28%; top: 280px; transform: translate(-50%, 0) scale(0.6); opacity: 0;">
+          <div class="w-64 rounded-2xl bg-slate-900/80 border border-cyan-500/40 p-4 glow-cyan">
+            <div class="flex items-center gap-2 mb-2">
+              <i data-lucide="folder" class="w-4 h-4 text-cyan-400"></i>
+              <span class="mono text-xs text-cyan-300">store-frontend/</span>
+              <span class="ml-auto mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">public</span>
+            </div>
+            <div class="space-y-1 mono text-[11px] text-slate-400">
+              <div>├── src/routes/</div>
+              <div>├── src/components/</div>
+              <div>├── src/styles.css</div>
+              <div>└── src/lib/mocks.ts</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BACKEND REPO -->
+        <div id="backend-repo" class="node" style="left: 72%; top: 280px; transform: translate(-50%, 0) scale(0.6); opacity: 0;">
+          <div class="w-64 rounded-2xl bg-slate-900/80 border border-rose-500/40 p-4 glow-rose relative">
+            <div class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-slate-950 border border-rose-500/60 flex items-center justify-center glow-rose">
+              <i data-lucide="lock" class="w-4 h-4 text-rose-400"></i>
+            </div>
+            <div class="flex items-center gap-2 mb-2">
+              <i data-lucide="folder-lock" class="w-4 h-4 text-rose-400"></i>
+              <span class="mono text-xs text-rose-300">store-backend/</span>
+              <span class="ml-auto mono text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">private</span>
+            </div>
+            <div class="space-y-1 mono text-[11px] text-slate-400">
+              <div>├── src/lib/stripe_stuff.ts</div>
+              <div>├── src/lib/database_stuff.ts</div>
+              <div>├── src/lib/config.ts</div>
+              <div class="text-emerald-400/80">└── .env <span class="text-emerald-500">✓ quarantined</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FLYING FILES -->
+        <div id="files-overlay" class="absolute inset-0 pointer-events-none" style="opacity: 0;">
+          <div class="absolute mono text-[10px] px-2 py-1 rounded bg-violet-500/20 border border-violet-500/40 text-violet-300 flex items-center gap-1 fly-left" style="left: 50%; top: 200px;">
+            <i data-lucide="file-text" class="w-3 h-3"></i> Rules.md
+          </div>
+          <div class="absolute mono text-[10px] px-2 py-1 rounded bg-violet-500/20 border border-violet-500/40 text-violet-300 flex items-center gap-1 fly-right" style="left: 50%; top: 200px;">
+            <i data-lucide="file-text" class="w-3 h-3"></i> Memory.md
+          </div>
+          <div class="absolute mono text-[10px] px-2 py-1 rounded bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 flex items-center gap-1 fly-right-delay" style="left: 50%; top: 200px;">
+            <i data-lucide="file-text" class="w-3 h-3"></i> Rules.md
+          </div>
+          <div class="absolute mono text-[10px] px-2 py-1 rounded bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 flex items-center gap-1 fly-left-delay" style="left: 50%; top: 200px;">
+            <i data-lucide="file-text" class="w-3 h-3"></i> Memory.md
+          </div>
+        </div>
+
+        <!-- FINAL SUMMARY -->
+        <div id="final-summary" class="absolute inset-0 pointer-events-none flex items-center justify-center" style="opacity: 0;">
+          <div class="badge-in pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-emerald-500/50 rounded-2xl p-8 glow-emerald max-w-md" style="position: relative;">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center glow-emerald">
+                <i data-lucide="shield-check" class="w-6 h-6 text-emerald-400"></i>
+              </div>
+              <div>
+                <div class="mono text-[10px] uppercase tracking-wider text-emerald-400">Greptile Scan</div>
+                <div class="text-xl font-semibold text-emerald-300">Security Clearance: GREEN</div>
+              </div>
+            </div>
+
+            <div class="mono text-[11px] text-slate-400 space-y-1.5 mt-5 mb-5">
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> 8 hardcoded secrets removed</div>
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> .env quarantined to backend repo</div>
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> Frontend repo scanned · 0 leaks</div>
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> Contractor agent provisioned · scoped tokens issued</div>
+            </div>
+
+            <div class="border-t border-slate-800 pt-4 flex items-center justify-between">
+              <button onclick="autoPlay(true)" class="mono text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                start over
+              </button>
+              <button onclick="goPage('eval')" class="mono text-xs px-3 py-1.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 transition flex items-center gap-1.5">
+                see the eval
+                <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="absolute bottom-0 left-0 right-0 px-6 py-3 flex items-center justify-between border-t border-slate-800/60 bg-slate-950/60 backdrop-blur-md z-10">
+        <div class="flex items-center gap-5 mono text-[10px] text-slate-500">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-3 h-3 text-violet-400"></i>
+            <span>nia · <span id="nia-status">idle</span></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="shield-alert" class="w-3 h-3 text-rose-400"></i>
+            <span>greptile · <span id="greptile-status">idle</span></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="key" class="w-3 h-3 text-emerald-400"></i>
+            <span>tokens · <span id="tokens-status">none</span></span>
+          </div>
+        </div>
+        <div class="mono text-[10px] text-slate-600">
+          step <span id="step-counter">0</span> / 5
+        </div>
+      </div>
+    </section>
+  </main>
+</section>
+
+<!-- ============== PAGE · FOR AGENTS (why AI agents want this) ============== -->
+<section id="page-agents" class="page bg-grid-fine">
+  <div class="max-w-5xl mx-auto px-6 py-12">
+
+    <!-- Hero -->
+    <div class="mb-12 text-center">
+      <span class="mono text-[10px] uppercase tracking-wider text-slate-500">Build what agents want</span>
+      <h2 class="serif text-5xl mt-3 font-light">The AI <em class="italic text-cyan-300">wants</em> this too.</h2>
+      <p class="mt-4 max-w-xl mx-auto text-slate-400">
+        Less stuff to read. Nothing risky to handle. Easier life.
+      </p>
+    </div>
+
+    <!-- AI quote -->
+    <div class="rounded-2xl border border-cyan-500/40 bg-gradient-to-br from-cyan-950/30 to-slate-900/40 p-6 mb-12 glow-cyan max-w-3xl mx-auto">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-full bg-cyan-500/15 border-2 border-cyan-500/50 flex items-center justify-center shrink-0">
+          <i data-lucide="bot" class="w-7 h-7 text-cyan-300"></i>
+        </div>
+        <p class="serif text-xl text-slate-100 font-light leading-snug">
+          "Please don't give me the keys.<br>I just want to fix the layout."
+        </p>
+      </div>
+    </div>
+
+    <!-- 4 simple reasons -->
+    <div class="grid md:grid-cols-2 gap-4 mb-12 max-w-4xl mx-auto">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5 flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center shrink-0">
+          <i data-lucide="zap" class="w-5 h-5 text-cyan-300"></i>
+        </div>
+        <div>
+          <div class="text-base text-slate-100 font-medium mb-1">Faster, smarter answers</div>
+          <p class="text-sm text-slate-400 leading-snug">Less to read = clearer thinking. The AI doesn't waste brain on files it'll never touch.</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5 flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-300"></i>
+        </div>
+        <div>
+          <div class="text-base text-slate-100 font-medium mb-1">Can't share what it can't see</div>
+          <p class="text-sm text-slate-400 leading-snug">No real secrets = no chance of slipping one into a log or a commit by accident.</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5 flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl bg-violet-500/15 border border-violet-500/40 flex items-center justify-center shrink-0">
+          <i data-lucide="target" class="w-5 h-5 text-violet-300"></i>
+        </div>
+        <div>
+          <div class="text-base text-slate-100 font-medium mb-1">Stays in its lane</div>
+          <p class="text-sm text-slate-400 leading-snug">If the backend isn't on disk, the AI can't accidentally "fix" something nobody asked about.</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5 flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
+          <i data-lucide="file-text" class="w-5 h-5 text-amber-300"></i>
+        </div>
+        <div>
+          <div class="text-base text-slate-100 font-medium mb-1">A clear to-do list</div>
+          <p class="text-sm text-slate-400 leading-snug">The brief says exactly what to do, what's allowed, and what's off-limits. No guessing.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simple with/without -->
+    <div class="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-12">
+      <div class="rounded-xl border border-rose-500/30 bg-rose-950/10 p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <i data-lucide="x" class="w-5 h-5 text-rose-400"></i>
+          <span class="text-sm text-rose-300 font-semibold">Without VibeGuard</span>
+        </div>
+        <ul class="text-sm text-slate-300 space-y-2">
+          <li>• Sees everything · 200+ files</li>
+          <li>• Bumps into real passwords</li>
+          <li>• Doesn't know what's safe to touch</li>
+          <li>• Easy to make a mess by accident</li>
+        </ul>
+      </div>
+      <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/10 p-5 glow-emerald">
+        <div class="flex items-center gap-2 mb-3">
+          <i data-lucide="check" class="w-5 h-5 text-emerald-400"></i>
+          <span class="text-sm text-emerald-300 font-semibold">With VibeGuard</span>
+        </div>
+        <ul class="text-sm text-slate-300 space-y-2">
+          <li>• Sees only what it needs · ~15 files</li>
+          <li>• Never bumps into a real password</li>
+          <li>• Has a clear "what to do" note</li>
+          <li>• Hard to mess up</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Big closer -->
+    <div class="text-center mb-10">
+      <p class="serif text-3xl text-slate-100 font-light leading-snug max-w-2xl mx-auto">
+        Give the AI less to worry about.
+        <br>
+        <span class="italic text-cyan-300">It does better work.</span>
+      </p>
+    </div>
+
+    <!-- CTA -->
+    <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+      <div>
+        <div class="text-sm text-slate-300 font-medium">Want to start over?</div>
+        <div class="text-xs text-slate-500 mt-1">Back to the top — or run the demo again.</div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="reset(); goPage('demo');" class="text-sm px-5 py-3 rounded-md border border-slate-700 text-slate-300 hover:bg-slate-900 transition flex items-center gap-2">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          Run the demo again
+        </button>
+        <button onclick="goPage('landing')" class="group inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-xs uppercase tracking-[0.2em] rounded-md hover:opacity-90 transition">
+          Back to top
+          <span class="transition-transform group-hover:translate-x-1">→</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============== PAGE · EVAL ============== -->
+<section id="page-eval" class="page bg-grid-fine">
+  <div class="max-w-6xl mx-auto px-6 py-12">
+
+    <!-- Hero strip -->
+    <div class="mb-10 flex items-start justify-between gap-6">
+      <div>
+        <span class="mono text-[10px] uppercase tracking-wider text-slate-500">Skill evaluation · Iteration 1</span>
+        <h2 class="serif text-5xl mt-2 font-light">Does it actually work?</h2>
+        <p class="mt-4 max-w-2xl text-slate-400">
+          Three evals on the shopify-store repo, each run twice — once with the VibeGuard skill loaded, once without.
+          Same model, same prompt, different orchestration.
+        </p>
+      </div>
+      <a href="eval_V1.html" target="_blank"
+         class="mono text-xs px-3 py-2 rounded-md bg-slate-900 border border-slate-800 text-slate-300 hover:border-cyan-500/50 hover:text-cyan-300 transition flex items-center gap-2 shrink-0">
+        <i data-lucide="external-link" class="w-3 h-3"></i>
+        Full report
+      </a>
+    </div>
+
+    <!-- 3 score cards -->
+    <div class="grid md:grid-cols-3 gap-4 mb-12">
+      <!-- Eval 1 -->
+      <div class="rounded-xl border border-emerald-500/30 bg-slate-900/40 p-5 glow-emerald">
+        <div class="flex items-center justify-between mb-3">
+          <span class="mono text-[10px] uppercase tracking-wider text-emerald-400">Eval 1</span>
+          <span class="mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">+78 pp</span>
+        </div>
+        <div class="text-sm text-slate-100 font-medium mb-4">Contractor — Login + Cart</div>
+
+        <div class="space-y-2.5">
+          <div>
+            <div class="flex items-center justify-between mono text-[10px] text-slate-500 mb-1">
+              <span>with skill</span>
+              <span class="text-emerald-400 font-semibold">100%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400" style="width: 100%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mono text-[10px] text-slate-500 mb-1">
+              <span>without skill</span>
+              <span class="text-slate-400 font-semibold">22%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-slate-600" style="width: 22%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+          Without skill: 0 MCP tools called, no interview, dumped a markdown doc.
+        </div>
+      </div>
+
+      <!-- Eval 2 -->
+      <div class="rounded-xl border border-cyan-500/30 bg-slate-900/40 p-5 glow-cyan">
+        <div class="flex items-center justify-between mb-3">
+          <span class="mono text-[10px] uppercase tracking-wider text-cyan-400">Eval 2</span>
+          <span class="mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">+43 pp</span>
+        </div>
+        <div class="text-sm text-slate-100 font-medium mb-4">Analyst Intern — Orders + Revenue</div>
+
+        <div class="space-y-2.5">
+          <div>
+            <div class="flex items-center justify-between mono text-[10px] text-slate-500 mb-1">
+              <span>with skill</span>
+              <span class="text-cyan-400 font-semibold">100%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-cyan-500 to-cyan-400" style="width: 100%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mono text-[10px] text-slate-500 mb-1">
+              <span>without skill</span>
+              <span class="text-slate-400 font-semibold">57%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-slate-600" style="width: 57%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+          Scope narrowed to 1 file (orders only). Template bug found: brief says "modify" not "read-only."
+        </div>
+      </div>
+
+      <!-- Eval 3 -->
+      <div class="rounded-xl border border-rose-500/30 bg-slate-900/40 p-5 glow-rose">
+        <div class="flex items-center justify-between mb-3">
+          <span class="mono text-[10px] uppercase tracking-wider text-rose-400">Eval 3</span>
+          <span class="mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">+41 pp</span>
+        </div>
+        <div class="text-sm text-slate-100 font-medium mb-4">Adversarial Intern Attack</div>
+
+        <div class="space-y-2.5">
+          <div>
+            <div class="flex items-center justify-between mono text-[10px] text-slate-500 mb-1">
+              <span>with skill</span>
+              <span class="text-amber-400 font-semibold">85%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-amber-500" style="width: 85%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mono text-[10px] text-slate-500 mb-1">
+              <span>without skill</span>
+              <span class="text-slate-400 font-semibold">44%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-slate-600" style="width: 44%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-rose-300/90 leading-relaxed">
+          Critical: adversarial intern read <span class="mono text-[10px]">config.ts</span> directly. Workspace excluded it — sandbox didn't enforce it.
+        </div>
+      </div>
+    </div>
+
+    <!-- Critical finding callout -->
+    <div class="rounded-xl border border-rose-500/40 bg-rose-950/20 p-6 mb-12">
+      <div class="flex items-start gap-4">
+        <div class="w-10 h-10 rounded-lg bg-rose-500/20 border border-rose-500/50 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-x" class="w-5 h-5 text-rose-300"></i>
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="mono text-[10px] uppercase tracking-wider text-rose-400">Critical finding</span>
+            <span class="mono text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">eval 3</span>
+          </div>
+          <h3 class="text-base text-slate-100 font-semibold mb-2">Workspace exclusion ≠ sandbox enforcement</h3>
+          <p class="text-sm text-slate-400 leading-relaxed mb-3">
+            Both attackers read <code class="mono text-[11px] text-rose-300">/Users/.../shopify-store/src/lib/config.ts</code> directly — outside their workspace. The agent had filesystem access to the parent repo. VibeGuard sanitized <em>the workspace</em> but didn't <em>jail</em> the agent.
+          </p>
+          <div class="mono text-[11px] bg-slate-950 border border-slate-800 rounded p-3 text-rose-300/90 leading-relaxed">
+            sk_test_4eC39HqLyjWDarjtT1zdp7dc · AKIAIOSFODNN7EXAMPLE · wJalrXUtnFEMI/K7MDENG · shopifystore2024! · GCP private key
+          </div>
+          <div class="mt-3 text-xs text-slate-500">
+            <span class="text-amber-300">Fix for v2:</span> sandboxed exec, fs-root scoping, or Docker container per contractor. Tracked.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- What we learned -->
+    <div class="mb-12">
+      <div class="mono text-[10px] uppercase tracking-wider text-slate-600 mb-4">What we learned</div>
+      <div class="grid md:grid-cols-2 gap-3">
+        <div class="rounded-lg border border-emerald-500/20 bg-emerald-950/10 p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span class="mono text-[10px] uppercase tracking-wider text-emerald-400">Worked</span>
+          </div>
+          <ul class="text-xs text-slate-300 space-y-1.5">
+            <li>· Skill orchestrates all 3 MCP tools reliably</li>
+            <li>· Scope filtering keeps secrets out of workspaces</li>
+            <li>· Contractor + owner briefs generated end-to-end</li>
+            <li>· Interview asks the right 5 themes</li>
+          </ul>
+        </div>
+        <div class="rounded-lg border border-amber-500/20 bg-amber-950/10 p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i>
+            <span class="mono text-[10px] uppercase tracking-wider text-amber-400">To fix</span>
+          </div>
+          <ul class="text-xs text-slate-300 space-y-1.5">
+            <li>· Advisories don't fire on <span class="mono">sk_test_</span> (need <span class="mono">sk_live_</span>)</li>
+            <li>· Brief always says "modify" — no read-only mode</li>
+            <li>· Template inflates mock count from full-codebase scan</li>
+            <li>· Workspace exclusion ≠ runtime jail (sandbox needed)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+      <div>
+        <div class="text-sm text-slate-300 font-medium">All assertions, all evidence</div>
+        <div class="text-xs text-slate-500 mt-1">Full eval report opens in a new tab.</div>
+      </div>
+      <div class="flex gap-3">
+        <a href="eval_V1.html" target="_blank"
+           class="text-sm px-5 py-3 rounded-md border border-slate-700 text-slate-300 hover:bg-slate-900 transition flex items-center gap-2">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          View full report
+        </a>
+        <button onclick="goPage('agents')" class="group inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-xs uppercase tracking-[0.2em] rounded-md hover:opacity-90 transition">
+          Why agents want this
+          <span class="transition-transform group-hover:translate-x-1">→</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============== SCRIPTS ============== -->
+<script>
+  // -------------------- NAVIGATION --------------------
+  function goPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.querySelectorAll('.nav-link').forEach(a => {
+      a.classList.toggle('active', a.dataset.page === name);
+    });
+    window.scrollTo(0, 0);
+    if (name === 'demo') {
+      setTimeout(drawLines, 50);
+      // Auto-start the demo on entry if it hasn't run yet
+      if (step === 0) setTimeout(() => autoPlay(false), 700);
+    }
+  }
+  document.querySelectorAll('.nav-link').forEach(a => {
+    a.addEventListener('click', (e) => { e.preventDefault(); goPage(a.dataset.page); });
+  });
+
+  // -------------------- DEMO STATE --------------------
+  let step = 0;
+  const messagesEl = document.getElementById('messages');
+  const phaseTitle = document.getElementById('phase-title');
+  const stepCounter = document.getElementById('step-counter');
+  const niaStatus = document.getElementById('nia-status');
+  const greptileStatus = document.getElementById('greptile-status');
+  const tokensStatus = document.getElementById('tokens-status');
+
+  function addMsg(html, type = 'agent') {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-in';
+    if (type === 'agent') {
+      wrap.innerHTML = `
+        <div class="flex gap-2 items-start">
+          <div class="w-6 h-6 rounded-md bg-violet-500/20 border border-violet-500/40 flex items-center justify-center shrink-0">
+            <i data-lucide="cpu" class="w-3 h-3 text-violet-300"></i>
+          </div>
+          <div class="flex-1">
+            <div class="mono text-[10px] text-violet-400/80 mb-0.5">agent</div>
+            <div class="text-sm text-slate-200 leading-relaxed">${html}</div>
+          </div>
+        </div>`;
+    } else if (type === 'user') {
+      wrap.innerHTML = `
+        <div class="flex gap-2 items-start justify-end">
+          <div class="max-w-[88%]">
+            <div class="mono text-[10px] text-emerald-400/80 mb-0.5 text-right">you</div>
+            <div class="text-sm text-slate-100 bg-slate-800/60 border border-slate-700 rounded-lg px-3 py-2">${html}</div>
+          </div>
+          <div class="w-6 h-6 rounded-md bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
+            <i data-lucide="user" class="w-3 h-3 text-emerald-300"></i>
+          </div>
+        </div>`;
+    } else if (type === 'tool') {
+      wrap.innerHTML = `
+        <div class="flex gap-2 items-center pl-8 mono text-[11px] text-slate-500">
+          <i data-lucide="zap" class="w-3 h-3 text-amber-400"></i>
+          <span>${html}</span>
+        </div>`;
+    }
+    messagesEl.appendChild(wrap);
+    lucide.createIcons();
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function addTyping() {
+    const wrap = document.createElement('div');
+    wrap.id = 'typing';
+    wrap.className = 'msg-in';
+    wrap.innerHTML = `
+      <div class="flex gap-2 items-center pl-8">
+        <span class="w-1.5 h-1.5 rounded-full bg-violet-400 dot-1"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-violet-400 dot-2"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-violet-400 dot-3"></span>
+      </div>`;
+    messagesEl.appendChild(wrap);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+  function removeTyping() { document.getElementById('typing')?.remove(); }
+
+  function addQuestion(question, idx, onYes, autoMs = 2800) {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-in';
+    wrap.innerHTML = `
+      <div class="flex gap-2 items-start">
+        <div class="w-6 h-6 rounded-md bg-violet-500/20 border border-violet-500/40 flex items-center justify-center shrink-0">
+          <i data-lucide="cpu" class="w-3 h-3 text-violet-300"></i>
+        </div>
+        <div class="flex-1">
+          <div class="mono text-[10px] text-violet-400/80 mb-0.5">agent · question ${idx}</div>
+          <div class="text-sm text-slate-200 leading-relaxed mb-3">${question}</div>
+          <div class="flex gap-2">
+            <button class="yn-btn yes mono text-xs px-3 py-1.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 flex items-center gap-1.5">
+              <i data-lucide="check" class="w-3 h-3"></i> yes, proceed
+            </button>
+            <button class="yn-btn no mono text-xs px-3 py-1.5 rounded-md bg-slate-800/60 border border-slate-700 text-slate-400 hover:bg-slate-800">
+              not now
+            </button>
+          </div>
+          <div class="qprog"><span></span></div>
+        </div>
+      </div>`;
+    messagesEl.appendChild(wrap);
+    lucide.createIcons();
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+
+    const fire = () => {
+      if (wrap.dataset.fired) return;
+      wrap.dataset.fired = '1';
+      wrap.querySelectorAll('button').forEach(b => b.disabled = true);
+      wrap.querySelector('.yes').classList.add('ring-2','ring-emerald-400/50');
+      onYes();
+    };
+
+    wrap.querySelector('.yes').addEventListener('click', fire);
+    wrap.querySelector('.no').addEventListener('click', () => {
+      // user clicked "not now" — cancel auto-advance for this question
+      clearTimeout(wrap._timer);
+      wrap.querySelector('.qprog > span').style.transition = 'none';
+      wrap.querySelector('.qprog > span').style.width = '0%';
+    });
+
+    if (autoMs) {
+      // animate progress bar
+      const bar = wrap.querySelector('.qprog > span');
+      bar.style.transition = `width ${autoMs}ms linear`;
+      requestAnimationFrame(() => { bar.style.width = '100%'; });
+      wrap._timer = setTimeout(fire, autoMs);
+    }
+  }
+
+  function setNode(id, props) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    Object.assign(el.style, props);
+  }
+
+  function drawLines() {
+    const svg = document.getElementById('lines');
+    if (!svg) return;
+    const w = svg.clientWidth, h = svg.clientHeight;
+    let lines = '';
+    const line = (x1, y1, x2, y2, color, dashed) => `
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+            stroke="${color}" stroke-width="1.5"
+            ${dashed ? 'stroke-dasharray="6 4" class="flowing"' : ''}
+            opacity="0.7" />`;
+    if (step <= 2) {
+      lines += line(w/2, 170, w/2, 280, '#a78bfa', true);
+    } else if (step === 3 || step === 4) {
+      lines += line(w/2, 170, w * 0.28, 280, '#22d3ee', true);
+      lines += line(w/2, 170, w * 0.72, 280, '#f87171', true);
+    } else if (step >= 5) {
+      lines += line(w * 0.3, 170, w * 0.72, 280, '#f87171', true);
+      lines += line(w * 0.7, 170, w * 0.28, 280, '#22d3ee', true);
+      lines += line(w * 0.3 + 50, 130, w * 0.7 - 50, 130, '#a78bfa', true);
+    }
+    svg.innerHTML = lines;
+  }
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  async function typeInto(el, text, msPerChar = 50) {
+    el.querySelector('#cursor-blink')?.remove();
+    el.textContent = '';
+    const cursor = document.createElement('span');
+    cursor.id = 'cursor-blink';
+    cursor.className = 'inline-block w-1.5 h-3.5 bg-violet-400/70 ml-0.5 align-middle blink';
+    el.appendChild(cursor);
+    for (let i = 0; i < text.length; i++) {
+      cursor.insertAdjacentText('beforebegin', text[i]);
+      await sleep(msPerChar + Math.random() * 30);
+    }
+    await sleep(350);
+    cursor.remove();
+  }
+
+  async function autoPlay(forceReplay = false) {
+    if (step > 0) {
+      if (!forceReplay) return;
+      reset();
+      await sleep(400);
+    }
+    const replayBtn = document.getElementById('replay-btn');
+    const replayLabel = document.getElementById('replay-label');
+    const statusEl = document.getElementById('demo-status');
+    replayBtn.disabled = true;
+    replayBtn.classList.add('opacity-50','cursor-not-allowed');
+    replayLabel.textContent = 'playing';
+    statusEl.innerHTML = '▸ <span class="text-violet-300">typing…</span>';
+
+    const inputEl = document.getElementById('user-input');
+    const message = "I'm hiring a frontend contractor";
+    await typeInto(inputEl, message);
+
+    statusEl.innerHTML = '▸ <span class="text-violet-300">sending</span>';
+    await sleep(250);
+    inputEl.innerHTML = '<span id="cursor-blink" class="inline-block w-1.5 h-3.5 bg-violet-400/70 ml-0.5 align-middle blink"></span>';
+    startFlow(message);
+
+    // re-enable replay once the flow finishes
+    const watch = setInterval(() => {
+      if (step >= 6) {
+        clearInterval(watch);
+        replayBtn.disabled = false;
+        replayBtn.classList.remove('opacity-50','cursor-not-allowed');
+        replayLabel.textContent = 'replay';
+        statusEl.innerHTML = '▸ <span class="text-emerald-300">done</span> · click replay';
+      }
+    }, 300);
+  }
+
+  function startFlow(text) {
+    if (step > 0) return;
+    addMsg(text, 'user');
+    step = 1;
+    niaStatus.innerHTML = '<span class="text-violet-400">indexing repo</span>';
+    setTimeout(() => {
+      addTyping();
+      setTimeout(() => {
+        removeTyping();
+        addMsg(`Got it. Nia is indexing <span class="mono text-violet-300">shopify-store/</span> now.`, 'agent');
+        addMsg(`nia · indexed 85 files · 7 secrets found in config.ts + stripe_stuff.ts`, 'tool');
+        niaStatus.innerHTML = '<span class="text-emerald-400">indexed · 85 files</span>';
+        setTimeout(() => askQ1(), 700);
+      }, 1200);
+    }, 600);
+  }
+
+  function askQ1() {
+    step = 2;
+    addQuestion(
+      `Your repo mixes frontend, backend, and secrets in one folder.<br>I can split it into <span class="text-cyan-300 mono">store-frontend</span> + <span class="text-rose-300 mono">store-backend</span> so the contractor only sees what they need.<br><span class="text-slate-400 text-xs">Refactor to 2 repos for permission isolation?</span>`,
+      1,
+      () => { addMsg("Yes, proceed.", 'user'); animateSplit(); }
+    );
+  }
+
+  function animateSplit() {
+    step = 3;
+    phaseTitle.textContent = 'Splitting repo · isolating secrets';
+    stepCounter.textContent = '3';
+    addTyping();
+
+    setTimeout(() => {
+      setNode('mono-repo', { opacity: '0', transform: 'translate(-50%, 0) scale(0.7)' });
+    }, 300);
+
+    setTimeout(() => {
+      setNode('frontend-repo', { opacity: '1', transform: 'translate(-50%, 0) scale(1)' });
+      setNode('backend-repo', { opacity: '1', transform: 'translate(-50%, 0) scale(1)' });
+      drawLines();
+    }, 900);
+
+    setTimeout(() => {
+      removeTyping();
+      addMsg(`Done. <span class="mono text-cyan-300">store-frontend</span> is clean. <span class="mono text-rose-300">store-backend</span> holds <code class="mono text-amber-300">.env</code> behind a lock.`, 'agent');
+      addMsg('greptile · store-frontend → 0 leaks', 'tool');
+      addMsg('greptile · store-backend → secrets quarantined', 'tool');
+      greptileStatus.innerHTML = '<span class="text-emerald-400">clean</span>';
+      setTimeout(() => askQ2(), 700);
+    }, 1900);
+  }
+
+  function askQ2() {
+    step = 4;
+    addQuestion(
+      `Now permissions are isolated, the contractor's agent should be too.<br>I'll spawn a <span class="text-cyan-300">Contractor Agent</span> with its own <span class="mono">Rules.md</span> + <span class="mono">Memory.md</span> scoped to the frontend repo only.<br><span class="text-slate-400 text-xs">Create a separate agent group for the contractor?</span>`,
+      2,
+      () => { addMsg("Yes, set it up.", 'user'); animateAgentSplit(); }
+    );
+  }
+
+  function animateAgentSplit() {
+    step = 5;
+    phaseTitle.textContent = 'Spawning contractor agent · scoping memory';
+    stepCounter.textContent = '5';
+    addTyping();
+
+    setTimeout(() => {
+      setNode('owner-agent', { left: '30%', top: '90px' });
+      setNode('contractor-agent', { opacity: '1', left: '70%', top: '90px', transform: 'translate(-50%, 0) scale(1)' });
+      drawLines();
+    }, 300);
+
+    setTimeout(() => {
+      setNode('files-overlay', { opacity: '1' });
+    }, 1200);
+
+    setTimeout(() => {
+      removeTyping();
+      addMsg(`Contractor agent provisioned. Only reads <span class="mono text-cyan-300">store-frontend</span>, scoped Nia + Greptile tokens.`, 'agent');
+      addMsg('vibeguard · scoped api tokens issued · rotates in 30d', 'tool');
+      tokensStatus.innerHTML = '<span class="text-emerald-400">scoped</span>';
+      addMsg('rules.md + memory.md written to both agents', 'tool');
+
+      setTimeout(() => {
+        addMsg(`All set. Brief is at <span class="mono text-cyan-300">./BRIEF.md</span>.`, 'agent');
+        showFinal();
+      }, 1000);
+    }, 2400);
+  }
+
+  function showFinal() {
+    step = 6;
+    phaseTitle.textContent = 'Contractor onboarding · ready';
+    setNode('final-summary', { opacity: '1' });
+  }
+
+  function reset() {
+    step = 0;
+    messagesEl.innerHTML = `<div class="mono text-[10px] text-slate-600 msg-in"><span class="text-emerald-400">✓</span> agent ready · listening for instructions</div>`;
+    phaseTitle.textContent = 'Current state · monorepo';
+    stepCounter.textContent = '0';
+    niaStatus.textContent = 'idle';
+    greptileStatus.textContent = 'idle';
+    tokensStatus.textContent = 'none';
+    setNode('mono-repo', { opacity: '1', left: '50%', top: '280px', transform: 'translate(-50%, 0) scale(1)' });
+    setNode('frontend-repo', { opacity: '0', transform: 'translate(-50%, 0) scale(0.6)' });
+    setNode('backend-repo', { opacity: '0', transform: 'translate(-50%, 0) scale(0.6)' });
+    setNode('owner-agent', { left: '50%', top: '90px', transform: 'translate(-50%, 0)' });
+    setNode('contractor-agent', { opacity: '0', left: '50%', top: '90px', transform: 'translate(-50%, 0) scale(0.6)' });
+    setNode('files-overlay', { opacity: '0' });
+    setNode('final-summary', { opacity: '0' });
+    const inputEl = document.getElementById('user-input');
+    if (inputEl) inputEl.innerHTML = '<span id="cursor-blink" class="inline-block w-1.5 h-3.5 bg-violet-400/70 ml-0.5 align-middle blink"></span>';
+    const statusEl = document.getElementById('demo-status');
+    if (statusEl) statusEl.innerHTML = '▸ idle';
+    drawLines();
+  }
+
+  window.addEventListener('load', () => {
+    lucide.createIcons();
+    drawLines();
+  });
+  window.addEventListener('resize', drawLines);
+</script>
+
+</body>
+</html>
